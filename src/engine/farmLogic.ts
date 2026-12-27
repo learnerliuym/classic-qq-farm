@@ -25,6 +25,7 @@ import {
   PlotState,
   SoilTier,
 } from '../types';
+import { createInitialPastureState, tickPastureSimulation } from './pastureLogic';
 
 export const SAVE_KEY = 'retro_pixel_qq_farm_save_v1';
 export const TOTAL_PLOTS = 18;
@@ -472,7 +473,8 @@ export function createInitialGameState(): GameState {
 
   const state: GameState = {
     version: 2,
-    farmName: '阳光像素小农庄',
+    farmName: '经典2009农场',
+    signText: '哥种的不是萝卜\n是寂寞',
     level: 1,
     exp: 0,
     coins: 280,
@@ -485,6 +487,7 @@ export function createInitialGameState(): GameState {
       coopEggsReady: 0,
       lastEggCheckAt: now,
     },
+    pasture: createInitialPastureState(now),
     inventory: {
       seeds: {
         scallion: 3,
@@ -521,6 +524,7 @@ export function createInitialGameState(): GameState {
       unlockedHouses: ['classic'],
       unlockedDogs: ['yellow'],
       weatherTheme: 'auto',
+      farmerAvatar: 'classic',
     },
     neighbors,
     logs: [],
@@ -722,6 +726,10 @@ export function tickFarmSimulation(state: GameState, now: number = Date.now()): 
     }
   }
 
+  if (tickPastureSimulation(state, now)) {
+    changed = true;
+  }
+
   return changed;
 }
 
@@ -784,6 +792,15 @@ export function loadGameState(): GameState {
     }
     if (!parsed.decorations) {
       parsed.decorations = createInitialGameState().decorations;
+    }
+    if (!parsed.decorations.farmerAvatar) {
+      parsed.decorations.farmerAvatar = 'classic';
+    }
+    if (!parsed.signText) {
+      parsed.signText = '哥种的不是萝卜\n是寂寞';
+    }
+    if (!parsed.pasture) {
+      parsed.pasture = createInitialPastureState(now);
     }
     if (!parsed.stats) {
       parsed.stats = createInitialGameState().stats;

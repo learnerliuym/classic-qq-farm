@@ -30,6 +30,14 @@ import {
 } from './engine/farmLogic';
 import { CropIcon } from './engine/pixelSprites';
 import { FarmScene } from './components/FarmScene';
+import { PastureScene } from './components/PastureScene';
+import { NEST_UPGRADES, PASTURE_ANIMAL_MAP, SHED_UPGRADES } from './data/pastureData';
+import {
+  addPastureExp,
+  createInitialPastureState,
+  createNewPastureAnimal,
+  getPastureCapacity,
+} from './engine/pastureLogic';
 import {
   AlmanacModal,
   BarnModal,
@@ -49,6 +57,7 @@ import {
   GameState,
   HouseStyle,
   ManorFacilityId,
+  PastureAnimalType,
   ToolType,
   WeatherTheme,
 } from './types';
@@ -75,6 +84,7 @@ export default function App() {
   const [selectedSeedId, setSelectedSeedId] = useState<string>('white_radish');
   const [selectedFertilizer, setSelectedFertilizer] = useState<FertilizerType>('normal');
   const [activeNeighborId, setActiveNeighborId] = useState<string | null>(null);
+  const [activeScene, setActiveScene] = useState<'farm' | 'pasture'>('farm');
   const [openModal, setOpenModal] = useState<ModalKind>(null);
   const [manorInitialTab, setManorInitialTab] = useState<'house' | 'facilities' | 'zones'>('house');
   const [unreadLogs, setUnreadLogs] = useState<number>(1);
@@ -187,6 +197,7 @@ export default function App() {
   const safeActiveZoneId: FarmZoneId = state.activeZoneId && safeZones[state.activeZoneId] ? state.activeZoneId : 'sunny';
   const currentZone = safeZones[safeActiveZoneId] || safeZones.sunny;
   const safeManor = state.manor || { houseLevel: 1, facilities: [], coopEggsReady: 0, lastEggCheckAt: now };
+  const safePasture = state.pasture || createInitialPastureState(now);
   const currentBonuses = getManorBonuses(state, safeActiveZoneId);
 
   // ==========================================
@@ -838,6 +849,241 @@ export default function App() {
   const totalBarnFruits = Object.values(state.inventory.fruits).reduce((a, b) => a + b, 0);
   const nextExp = expForNextLevel(state.level);
   const expPct = Math.min(100, Math.round((state.exp / nextExp) * 100));
+  const playerKarma = 10 + (state.stats?.totalHelpedNeighbors || 0) * 2 + Math.floor(state.level / 2);
+  const currentFarmerAvatar = state.decorations?.farmerAvatar || 'classic';
+
+  const handleCycleFarmerAvatar = useCallback(() => {
+    sound.playClick();
+    const order: ('classic' | 'summer' | 'hidden')[] = ['classic', 'summer', 'hidden'];
+    const labels: Record<'classic' | 'summer' | 'hidden', string> = {
+      classic: '🧥 已换上 2009 潮男夹克装！',
+      summer: '👕 已换上 2009 清爽蓝白夏装！',
+      hidden: '👤 已暂时隐藏农场主人物（右上角可重新显示）',
+    };
+    const nextIdx = (order.indexOf(currentFarmerAvatar) + 1) % order.length;
+    const nextAvatar = order[nextIdx];
+    mutateState((d) => {
+      d.decorations.farmerAvatar = nextAvatar;
+    });
+    spawnFloat(window.innerWidth / 2, 140, labels[nextAvatar], '#fff6a8');
+  }, [currentFarmerAvatar, mutateState, spawnFloat]);
+
+  const handleEditSignText = useCallback(
+    (text: string) => {
+      sound.playClick();
+      mutateState((d) => {
+        d.signText = text;
+      });
+      spawnFloat(window.innerWidth / 2, 140, '🪧 农场木牌签名已更新！', '#fff6a8');
+    },
+    [mutateState, spawnFloat]
+  );
+
+  const handleOpenPasturePreview = useCallback(() => {
+    sound.playClick();
+    setActiveNeighborId(null);
+    setActiveScene('pasture');
+  }, []);
+
+  const handleBackToFarm = useCallback(() => {
+    sound.playClick();
+    setActiveScene('farm');
+  }, []);
+
+  // ========= QQ 牧场核心互动逻辑（金币/经验与农场互通） =========
+  const handleCollectPastureAnimal = useCallback(
+    (animalId: string, cx: number, cy: number) => {
+      let collected = 0;
+      let productName = '';
+      let productIcon = '';
+      let gainedExp = 0;
+      let leveledUp = false;
+
+      mutateState((d) => {
+        if (!d.pasture) d.pasture = createInitialPastureState(Date.now());
+        const animal = d.pasture.animals.find((a) => a.id === animalId);
+        if (!animal || animal.readyProducts <= 0) return;
+        const cfg = PASTURE_ANIMAL_MAP[animal.type];
+        collected = animal.readyProducts;
+        productName = cfg.productName;
+        productIcon = cfg.productIcon;
+        gainedExp = cfg.expPerCollect;
+
+        d.pasture.products[animal.type] = (d.pasture.products[animal.type] || 0) + collected;
+        d.pasture.totalCollected += collected;
+        animal.readyProducts = 0;
+        const res = addPastureExp(d.pasture, gainedExp);
+        leveledUp = res.leveledUp;
+      });
+
+      if (collected > 0) {
+        sound.playHarvest();
+        if (leveledUp) sound.playLevelUp();
+        spawnFloat(cx, cy, `${productIcon} +${collected} ${productName} +${gainedExp}牧场经验`, '#fff6a8');
+      } else {
+        sound.playClick();
+      }
+    },
+    [mutateState, spawnFloat]
+  );
+
+  const handleCollectAllPasture = useCallback(() => {
+    let totalItems = 0;
+    let totalExp = 0;
+    let leveledUp = false;
+
+    mutateState((d) => {
+      if (!d.pasture) d.pasture = createInitialPastureState(Date.now());
+      for (const animal of d.pasture.animals) {
+        if (animal.readyProducts <= 0) continue;
+        const cfg = PASTURE_ANIMAL_MAP[animal.type];
+        totalItems += animal.readyProducts;
+        totalExp += cfg.expPerCollect;
+        d.pasture.products[animal.type] = (d.pasture.products[animal.type] || 0) + animal.readyProducts;
+        d.pasture.totalCollected += animal.readyProducts;
+        animal.readyProducts = 0;
+      }
+      if (totalExp > 0) {
+        leveledUp = addPastureExp(d.pasture, totalExp).leveledUp;
+      }
+    });
+
+    if (totalItems > 0) {
+      sound.playHarvest();
+      if (leveledUp) sound.playLevelUp();
+      spawnFloat(window.innerWidth / 2, 150, `✨ 一键收产 ${totalItems} 份副产品！+${totalExp} 牧场经验`, '#fff6a8');
+    } else {
+      sound.playClick();
+      spawnFloat(window.innerWidth / 2, 150, '🐑 萌宠们正在努力产毛产奶中，稍后再来收吧~', '#e0f7fa');
+    }
+  }, [mutateState, spawnFloat]);
+
+  const handleAddPastureFeed = useCallback(
+    (cx: number, cy: number) => {
+      let ok = false;
+      let reason = '';
+      mutateState((d) => {
+        if (!d.pasture) d.pasture = createInitialPastureState(Date.now());
+        if (d.pasture.feedStock >= 100) {
+          reason = '牧草槽已经满满当当啦！';
+          return;
+        }
+        if (d.coins < 25) {
+          reason = '金币不足（需要 25 金币）';
+          return;
+        }
+        d.coins -= 25;
+        d.pasture.feedStock = 100;
+        ok = true;
+      });
+      if (ok) {
+        sound.playCoin();
+        spawnFloat(cx, cy, '🌾 磨坊添满鲜牧草！产速 +35%', '#b9f6ca');
+      } else {
+        sound.playClick();
+        spawnFloat(cx, cy, reason, '#ffe082');
+      }
+    },
+    [mutateState, spawnFloat]
+  );
+
+  const handleBuyPastureAnimal = useCallback(
+    (type: PastureAnimalType) => {
+      const cfg = PASTURE_ANIMAL_MAP[type];
+      if (!cfg) return;
+      let bought = false;
+      mutateState((d) => {
+        if (!d.pasture) d.pasture = createInitialPastureState(Date.now());
+        const cap = getPastureCapacity(d.pasture);
+        const hasSlot = cfg.habitat === 'shed' ? cap.shedUsed < cap.shedMax : cap.nestUsed < cap.nestMax;
+        if (!hasSlot || d.pasture.level < cfg.unlockLevel || d.coins < cfg.buyPrice) return;
+        d.coins -= cfg.buyPrice;
+        d.pasture.animals.push(createNewPastureAnimal(type, Date.now()));
+        bought = true;
+      });
+      if (bought) {
+        sound.playLevelUp();
+        spawnFloat(window.innerWidth / 2, 140, `${cfg.productIcon} 领养了一只可爱的${cfg.name}！`, '#fff6a8');
+      }
+    },
+    [mutateState, spawnFloat]
+  );
+
+  const handleUpgradeShed = useCallback(() => {
+    let upgradedName = '';
+    mutateState((d) => {
+      if (!d.pasture) d.pasture = createInitialPastureState(Date.now());
+      const next = SHED_UPGRADES[d.pasture.shedLevel];
+      if (!next || d.pasture.level < next.minPastureLevel || d.coins < next.cost) return;
+      d.coins -= next.cost;
+      d.pasture.shedLevel += 1;
+      upgradedName = next.name;
+    });
+    if (upgradedName) {
+      sound.playLevelUp();
+      spawnFloat(window.innerWidth / 2, 140, `🛖 扩建成功！升级为「${upgradedName}」`, '#fff6a8');
+    }
+  }, [mutateState, spawnFloat]);
+
+  const handleUpgradeNest = useCallback(() => {
+    let upgradedName = '';
+    mutateState((d) => {
+      if (!d.pasture) d.pasture = createInitialPastureState(Date.now());
+      const next = NEST_UPGRADES[d.pasture.nestLevel];
+      if (!next || d.pasture.level < next.minPastureLevel || d.coins < next.cost) return;
+      d.coins -= next.cost;
+      d.pasture.nestLevel += 1;
+      upgradedName = next.name;
+    });
+    if (upgradedName) {
+      sound.playLevelUp();
+      spawnFloat(window.innerWidth / 2, 140, `🏠 扩建成功！升级为「${upgradedName}」`, '#fff6a8');
+    }
+  }, [mutateState, spawnFloat]);
+
+  const handleSellPastureProduct = useCallback(
+    (type: PastureAnimalType, qty: number) => {
+      const cfg = PASTURE_ANIMAL_MAP[type];
+      if (!cfg) return;
+      let earned = 0;
+      mutateState((d) => {
+        if (!d.pasture) return;
+        const cur = d.pasture.products[type] || 0;
+        const sellQty = Math.min(cur, qty);
+        if (sellQty <= 0) return;
+        earned = sellQty * cfg.productSellPrice;
+        d.pasture.products[type] = cur - sellQty;
+        d.coins += earned;
+        d.stats.totalEarned += earned;
+      });
+      if (earned > 0) {
+        sound.playCoin();
+        spawnFloat(window.innerWidth / 2, 140, `💰 卖出 ${cfg.productName} +${earned} 金币`, '#ffd54f');
+      }
+    },
+    [mutateState, spawnFloat]
+  );
+
+  const handleSellAllPastureProducts = useCallback(() => {
+    let totalEarned = 0;
+    mutateState((d) => {
+      if (!d.pasture) return;
+      for (const [k, qty] of Object.entries(d.pasture.products)) {
+        const cfg = PASTURE_ANIMAL_MAP[k as PastureAnimalType];
+        if (!cfg || qty <= 0) continue;
+        totalEarned += qty * cfg.productSellPrice;
+        d.pasture.products[k as PastureAnimalType] = 0;
+      }
+      if (totalEarned > 0) {
+        d.coins += totalEarned;
+        d.stats.totalEarned += totalEarned;
+      }
+    });
+    if (totalEarned > 0) {
+      sound.playCoin();
+      spawnFloat(window.innerWidth / 2, 140, `💰 牧场仓库全部卖出！进账 +${totalEarned} 金币`, '#ffd54f');
+    }
+  }, [mutateState, spawnFloat]);
 
   const homeTools: { id: ToolType; icon: string; label: string; key: string }[] = [
     { id: 'hand', icon: '🖐️', label: '收获', key: '1' },
@@ -863,11 +1109,11 @@ export default function App() {
 
   return (
     <div style={{ minHeight: '100vh', padding: '10px 14px 22px', maxWidth: 1220, margin: '0 auto' }}>
-      {/* ========= 顶部复古木质状态栏 ========= */}
+      {/* ========= 顶部 2009 QQ空间经典清爽导航栏 ========= */}
       <header
         className="wood-bar"
         style={{
-          padding: '8px 12px',
+          padding: '6px 12px',
           marginBottom: 8,
           display: 'flex',
           alignItems: 'center',
@@ -876,64 +1122,46 @@ export default function App() {
           gap: 8,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div
-              className="pixel-font"
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span
               style={{
-                padding: '6px 9px',
-                background: '#ffb300',
-                color: '#3a200e',
-                border: '3px solid #3a200e',
-                borderRadius: 6,
-                fontSize: 12,
-                boxShadow: 'inset 0 2px 0 #fff59d',
+                fontSize: 16,
+                fontWeight: 900,
+                color: activeScene === 'pasture' ? '#2c7a12' : '#1b5d96',
+                textShadow: '0 1px 0 rgba(255,255,255,0.9)',
               }}
             >
-              Lv.{state.level}
-            </div>
-            <div>
-              <div className="retro-title" style={{ fontSize: 16, lineHeight: 1.1 }}>
-                {state.farmName}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3 }}>
-                <div
+              {activeScene === 'pasture' ? '🐑 经典 QQ 牧场 · 2009 怀旧版' : '🌾 经典 QQ 农场 · 2009 怀旧版'}
+            </span>
+            <button
+              className={`pixel-btn ${activeScene === 'farm' ? 'pixel-btn-active' : ''}`}
+              style={{ padding: '2px 9px', fontSize: 11 }}
+              onClick={handleBackToFarm}
+            >
+              🌾 农场
+            </button>
+            <button
+              className={`pixel-btn ${activeScene === 'pasture' ? 'pixel-btn-green' : ''}`}
+              style={{ padding: '2px 9px', fontSize: 11 }}
+              onClick={handleOpenPasturePreview}
+            >
+              🐑 牧场
+              {safePasture.animals.some((a) => a.readyProducts > 0) && (
+                <span
                   style={{
-                    width: 100,
-                    height: 10,
-                    background: '#3a200e',
-                    borderRadius: 4,
-                    overflow: 'hidden',
-                    border: '1px solid #261206',
+                    background: '#ff4d4f',
+                    color: '#fff',
+                    borderRadius: 99,
+                    padding: '0 4px',
+                    fontSize: 9,
+                    marginLeft: 2,
                   }}
                 >
-                  <div
-                    style={{
-                      width: `${expPct}%`,
-                      height: '100%',
-                      background: 'linear-gradient(90deg, #81c784, #4caf50)',
-                    }}
-                  />
-                </div>
-                <span style={{ fontSize: 11, color: '#ffe082' }}>
-                  {state.exp}/{nextExp}
+                  可收
                 </span>
-              </div>
-            </div>
-          </div>
-
-          <div
-            style={{
-              padding: '5px 11px',
-              background: '#3a200e',
-              borderRadius: 6,
-              border: '2px solid #b87a42',
-              fontWeight: 800,
-              fontSize: 15,
-              color: '#ffd54f',
-            }}
-          >
-            💰 {state.coins.toLocaleString()}
+              )}
+            </button>
           </div>
         </div>
 
@@ -1117,55 +1345,89 @@ export default function App() {
           })}
         </div>
 
-        <div style={{ fontSize: 12, color: '#fff8e1', fontWeight: 700, textShadow: '1px 1px 0 #1b3b14' }}>
+        <div style={{ fontSize: 12, color: '#274f70', fontWeight: 700 }}>
           🏠 农舍 Lv.{safeManor.houseLevel} ｜ 🎡 设施 {safeManor.facilities.length}/6
           {safeManor.coopEggsReady > 0 && ` ｜ 🥚 有 ${safeManor.coopEggsReady} 枚鸡蛋待收！`}
         </div>
       </div>
 
-      {/* ========= 中央主体：2.5D 像素农田 + 右侧好友邻居栏 ========= */}
+      {/* ========= 中央主体：2009 经典 QQ 农场 / QQ 牧场大舞台 + 右侧好友列表 ========= */}
       <div className="farm-main-layout">
         <div style={{ flex: 1, minWidth: 0 }}>
-          <FarmScene
-            farmTitle={activeNeighbor ? `${activeNeighbor.name}的农场` : state.farmName}
-            subtitle={activeNeighbor?.bio}
-            zoneId={safeActiveZoneId}
-            plots={activeNeighbor ? activeNeighbor.plots : currentZone.plots}
-            isNeighbor={Boolean(activeNeighbor)}
-            houseStyle={activeNeighbor ? activeNeighbor.houseStyle : state.decorations.houseStyle}
-            houseLevel={activeNeighbor ? 1 : safeManor.houseLevel}
-            facilities={activeNeighbor ? [] : safeManor.facilities}
-            coopEggsReady={activeNeighbor ? 0 : safeManor.coopEggsReady}
-            extraSpeedMult={activeNeighbor ? 1 : currentBonuses.speedMult}
-            extraYieldMult={activeNeighbor ? 1 : currentBonuses.yieldMult}
-            dog={activeNeighbor ? undefined : state.dog}
-            neighborDogBreed={activeNeighbor?.dogBreed}
-            neighborDogAlertness={activeNeighbor?.dogAlertness}
-            weatherTheme={state.decorations.weatherTheme}
-            selectedTool={selectedTool}
-            selectedSeedId={selectedSeedId}
-            selectedFertilizer={selectedFertilizer}
-            playerLevel={state.level}
-            playerCoins={state.coins}
-            now={now}
-            onPlotAction={handlePlotAction}
-            onPetDog={handlePetDog}
-            onOpenDogPanel={() => {
-              sound.playClick();
-              setOpenModal('dog');
-            }}
-            onOpenManorPanel={() => {
-              sound.playClick();
-              setManorInitialTab('house');
-              setOpenModal('manor');
-            }}
-            onCollectEggs={handleCollectEggs}
-            onBackHome={() => {
-              sound.playClick();
-              setActiveNeighborId(null);
-              setSelectedTool('hand');
-            }}
-          />
+          {activeScene === 'pasture' ? (
+            <PastureScene
+              playerName={state.farmName}
+              coins={state.coins}
+              pasture={safePasture}
+              weatherTheme={state.decorations.weatherTheme}
+              now={now}
+              onCollectAnimal={handleCollectPastureAnimal}
+              onCollectAll={handleCollectAllPasture}
+              onAddFeed={handleAddPastureFeed}
+              onBuyAnimal={handleBuyPastureAnimal}
+              onUpgradeShed={handleUpgradeShed}
+              onUpgradeNest={handleUpgradeNest}
+              onSellProduct={handleSellPastureProduct}
+              onSellAllProducts={handleSellAllPastureProducts}
+              onBackToFarm={handleBackToFarm}
+            />
+          ) : (
+            <>
+              <FarmScene
+                farmTitle={activeNeighbor ? `${activeNeighbor.name}的农场` : state.farmName}
+                playerName={state.farmName}
+                signText={state.signText || '哥种的不是萝卜\n是寂寞'}
+                subtitle={activeNeighbor?.bio}
+                zoneId={safeActiveZoneId}
+                plots={activeNeighbor ? activeNeighbor.plots : currentZone.plots}
+                isNeighbor={Boolean(activeNeighbor)}
+                neighbor={activeNeighbor}
+                houseStyle={activeNeighbor ? activeNeighbor.houseStyle : state.decorations.houseStyle}
+                houseLevel={activeNeighbor ? 1 : safeManor.houseLevel}
+                farmerAvatar={currentFarmerAvatar}
+                facilities={activeNeighbor ? [] : safeManor.facilities}
+                coopEggsReady={activeNeighbor ? 0 : safeManor.coopEggsReady}
+                extraSpeedMult={activeNeighbor ? 1 : currentBonuses.speedMult}
+                extraYieldMult={activeNeighbor ? 1 : currentBonuses.yieldMult}
+                dog={activeNeighbor ? undefined : state.dog}
+                neighborDogBreed={activeNeighbor?.dogBreed}
+                neighborDogAlertness={activeNeighbor?.dogAlertness}
+                weatherTheme={state.decorations.weatherTheme}
+                selectedTool={selectedTool}
+                selectedSeedId={selectedSeedId}
+                selectedFertilizer={selectedFertilizer}
+                playerLevel={state.level}
+                playerExp={state.exp}
+                playerNextExp={nextExp}
+                playerCoins={state.coins}
+                playerKarma={playerKarma}
+                now={now}
+                onPlotAction={handlePlotAction}
+                onPetDog={handlePetDog}
+                onOpenDogPanel={() => {
+                  sound.playClick();
+                  setOpenModal('dog');
+                }}
+                onOpenManorPanel={(tab) => {
+                  sound.playClick();
+                  setManorInitialTab(tab || 'house');
+                  setOpenModal('manor');
+                }}
+                onCollectEggs={handleCollectEggs}
+                onEditSignText={handleEditSignText}
+                onCycleFarmerAvatar={handleCycleFarmerAvatar}
+                onOpenPasturePreview={handleOpenPasturePreview}
+                onOpenLogPanel={() => {
+                  sound.playClick();
+                  setUnreadLogs(0);
+                  setOpenModal('log');
+                }}
+                onBackHome={() => {
+                  sound.playClick();
+                  setActiveNeighborId(null);
+                  setSelectedTool('hand');
+                }}
+              />
 
           {/* ========= 底部经典工具栏 ========= */}
           <div className="wood-bar" style={{ marginTop: 10, padding: '10px 12px' }}>
@@ -1246,11 +1508,12 @@ export default function App() {
                 flexWrap: 'wrap',
               }}
             >
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
                 {activeTools.map((tool) => (
                   <button
                     key={tool.id}
                     className={`pixel-btn ${selectedTool === tool.id ? 'pixel-btn-active' : ''}`}
+                    style={{ padding: '4px 8px', fontSize: 12 }}
                     onClick={() => {
                       sound.playClick();
                       setSelectedTool(tool.id);
@@ -1286,6 +1549,8 @@ export default function App() {
               )}
             </div>
           </div>
+            </>
+          )}
         </div>
 
         <NeighborSidebar
@@ -1294,11 +1559,13 @@ export default function App() {
           now={now}
           onSelectHome={() => {
             sound.playClick();
+            setActiveScene('farm');
             setActiveNeighborId(null);
             setSelectedTool('hand');
           }}
           onSelectNeighbor={(id) => {
             sound.playClick();
+            setActiveScene('farm');
             setActiveNeighborId(id);
             setSelectedTool('hand');
           }}

@@ -1,14 +1,18 @@
-@import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap');
-
 :root {
-  --wood-dark: #5a3216;
-  --wood-mid: #8c5327;
-  --wood-light: #c98648;
-  --wood-cream: #fffdf5;
-  --wood-panel: #fff6e0;
-  --accent-gold: #faad14;
-  --accent-green: #52c41a;
-  --accent-red: #f5222d;
+  --qq-sky-top: #74c2f2;
+  --qq-sky-mid: #479ed9;
+  --qq-sky-dark: #256ba3;
+  --qq-glass-bg: linear-gradient(90deg, rgba(242, 251, 255, 0.88) 0%, rgba(215, 239, 252, 0.66) 66%, rgba(200, 232, 250, 0.0) 100%);
+  --qq-panel-bg: linear-gradient(180deg, #ffffff 0%, #f1f8fd 100%);
+  --qq-border: #78b3db;
+  --qq-text: #274359;
+  --qq-gold: #e8551a;
+  --qq-green: #2d9941;
+  --wood-dark: #5a381d;
+  --wood-mid: #8c5a2f;
+  --wood-light: #c99254;
+  --wood-cream: #fffef9;
+  --wood-panel: #f7fbff;
 }
 
 * {
@@ -22,195 +26,203 @@ html, body, #root {
   padding: 0;
   width: 100%;
   min-height: 100vh;
-  /* 2009 经典 QQ 农场明快清爽田园底色 */
-  background: radial-gradient(circle at top, #74c947 0%, #4b9c2b 65%, #377d1e 100%);
-  color: #4a2810;
-  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  /* 2009 QQ空间 / QQ农场经典清爽天蓝田园背景 */
+  background: linear-gradient(180deg, #cfeafd 0%, #e4f4fd 32%, #d7ecc6 100%);
+  color: #274359;
+  font-family: "SimSun", "Microsoft YaHei", "PingFang SC", sans-serif;
   overflow-x: hidden;
 }
 
 .pixel-font {
-  font-family: "ZCOOL KuaiLe", "Microsoft YaHei", sans-serif;
-  font-weight: 900;
-  letter-spacing: 0.5px;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.3px;
 }
 
 .retro-title {
-  font-family: "ZCOOL KuaiLe", "Microsoft YaHei", sans-serif;
-  letter-spacing: 1px;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.5px;
 }
 
-/* 2009 经典 QQ 农场圆润奶油木质面板 */
+/* 2009 QQ 农场经典清透玻璃/淡蓝白边框卡片（替代笨重粗棕木框） */
 .wood-box {
-  background: linear-gradient(180deg, #fffcf2 0%, #faeac8 100%);
-  border: 3.5px solid var(--wood-dark);
+  background: linear-gradient(180deg, #ffffff 0%, #f2f9fe 100%);
+  border: 1.5px solid #88bde0;
   box-shadow:
-    inset 0 3px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -3px 0 #e6cc99,
-    0 6px 16px rgba(42, 24, 8, 0.28);
-  border-radius: 14px;
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 4px 14px rgba(32, 82, 122, 0.14);
+  border-radius: 8px;
+  color: #274359;
 }
 
-/* 2009 经典 QQ 农场圆润高光原木条 */
+/* 2009 QQ 农场底部/顶部经典晶莹蓝绿操作条 */
 .wood-bar {
-  background: linear-gradient(180deg, #b5743c 0%, #8f5526 52%, #75421b 100%);
-  border: 3px solid #522c12;
+  background: linear-gradient(180deg, rgba(240, 250, 255, 0.96) 0%, rgba(212, 236, 252, 0.94) 55%, rgba(196, 227, 248, 0.95) 100%);
+  border: 1.5px solid #7ab5dc;
   box-shadow:
-    inset 0 2px 0 rgba(255, 232, 196, 0.55),
-    inset 0 -3px 0 rgba(64, 30, 10, 0.55),
-    0 5px 12px rgba(30, 16, 4, 0.28);
-  border-radius: 14px;
-  color: #fffdf5;
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 3px 10px rgba(26, 78, 120, 0.16);
+  border-radius: 8px;
+  color: #234663;
 }
 
-/* 2009 经典 QQ 农场水晶光泽圆润 Q 弹按钮 */
+/* 2009 经典 QQ 农场清爽晶莹渐变按钮（无粗黑卡通描边） */
 .pixel-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 6px 13px;
-  font-size: 13px;
-  font-weight: 800;
-  color: #522c12;
-  background: linear-gradient(180deg, #fff7d6 0%, #ffe08a 52%, #f5c35b 100%);
-  border: 2.5px solid #5a3216;
-  border-radius: 99px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #264866;
+  background: linear-gradient(180deg, #ffffff 0%, #ebf6fd 52%, #d5ecfa 100%);
+  border: 1px solid #7cb4d9;
+  border-radius: 5px;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.85),
-    0 3px 0 #5a3216,
-    0 4px 6px rgba(0, 0, 0, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 3px rgba(28, 76, 114, 0.14);
   cursor: pointer;
-  transition: transform 0.1s ease, filter 0.12s ease;
+  transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.12s ease;
   white-space: nowrap;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
 }
 
 .pixel-btn:hover:not(:disabled) {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
+  filter: brightness(1.04);
+  border-color: #4997cc;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 2px 5px rgba(34, 108, 168, 0.22);
 }
 
 .pixel-btn:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 1px 0 #5a3216;
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px rgba(30, 80, 120, 0.2);
 }
 
 .pixel-btn:disabled {
-  opacity: 0.52;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .pixel-btn-green {
-  background: linear-gradient(180deg, #95e861 0%, #59c229 52%, #41a317 100%);
+  background: linear-gradient(180deg, #86dc52 0%, #58b824 55%, #469e18 100%);
   color: #ffffff;
-  text-shadow: 0 1px 2px rgba(26, 74, 10, 0.75);
+  text-shadow: 0 1px 1px rgba(24, 72, 10, 0.65);
+  border-color: #3a8512;
   box-shadow:
-    inset 0 2px 0 rgba(235, 255, 215, 0.8),
-    0 3px 0 #2b6e10,
-    0 4px 6px rgba(0, 0, 0, 0.18);
-  border-color: #2b6e10;
+    inset 0 1px 0 rgba(226, 255, 205, 0.8),
+    0 1px 3px rgba(32, 86, 14, 0.24);
 }
 
 .pixel-btn-blue {
-  background: linear-gradient(180deg, #7cc6ff 0%, #3399f5 52%, #187bd6 100%);
+  background: linear-gradient(180deg, #74c4fa 0%, #3698e8 55%, #1e7dcf 100%);
   color: #ffffff;
-  text-shadow: 0 1px 2px rgba(10, 56, 118, 0.75);
+  text-shadow: 0 1px 1px rgba(10, 56, 108, 0.65);
+  border-color: #1c6cb3;
   box-shadow:
-    inset 0 2px 0 rgba(220, 242, 255, 0.8),
-    0 3px 0 #10559c,
-    0 4px 6px rgba(0, 0, 0, 0.18);
-  border-color: #10559c;
+    inset 0 1px 0 rgba(215, 240, 255, 0.8),
+    0 1px 3px rgba(18, 72, 122, 0.24);
 }
 
 .pixel-btn-red {
-  background: linear-gradient(180deg, #ff8f8c 0%, #f04646 52%, #d42a2a 100%);
+  background: linear-gradient(180deg, #ff8582 0%, #e84846 55%, #cf2d2b 100%);
   color: #ffffff;
-  text-shadow: 0 1px 2px rgba(110, 14, 14, 0.75);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 220, 220, 0.75),
-    0 3px 0 #8a1616,
-    0 4px 6px rgba(0, 0, 0, 0.18);
-  border-color: #8a1616;
+  text-shadow: 0 1px 1px rgba(110, 14, 14, 0.65);
+  border-color: #b0201e;
 }
 
 .pixel-btn-wood {
-  background: linear-gradient(180deg, #cc8f54 0%, #9c612e 55%, #824d20 100%);
-  color: #fffdf5;
-  text-shadow: 0 1px 2px rgba(58, 28, 8, 0.75);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 228, 194, 0.55),
-    0 3px 0 #4a260c;
-  border-color: #4a260c;
+  background: linear-gradient(180deg, #f7ebd4 0%, #e6cea6 55%, #d6b685 100%);
+  color: #523415;
+  border-color: #a67e49;
 }
 
 .pixel-btn-active {
-  background: linear-gradient(180deg, #fff9a6 0%, #ffd54f 52%, #f5a623 100%);
-  border-color: #5a3216;
+  background: linear-gradient(180deg, #fff5b8 0%, #ffd24d 52%, #f2a81d 100%);
+  color: #542d08;
+  border-color: #c4760c;
   box-shadow:
-    inset 0 2px 0 #ffffff,
-    0 0 0 3px rgba(255, 241, 118, 0.85),
-    0 3px 0 #5a3216;
-  transform: translateY(-2px);
+    inset 0 1px 0 #fffef0,
+    0 0 0 2px rgba(255, 214, 79, 0.6),
+    0 2px 5px rgba(168, 96, 8, 0.25);
 }
 
-/* 灵动卡通动画 */
+/* 2009 左上角标志性半透明冰蓝玻璃状态条 */
+.qq09-hud-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 28px 5px 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(240, 250, 255, 0.88) 0%,
+    rgba(216, 239, 252, 0.72) 64%,
+    rgba(196, 228, 248, 0.12) 94%,
+    rgba(196, 228, 248, 0.0) 100%
+  );
+  border-left: 1px solid rgba(255, 255, 255, 0.9);
+  border-top: 1px solid rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid rgba(130, 185, 220, 0.45);
+  border-radius: 3px 12px 12px 3px;
+  backdrop-filter: blur(2px);
+}
+
+/* 灵动细腻动画 */
 @keyframes sway {
-  0%, 100% { transform: rotate(-2deg); }
-  50% { transform: rotate(2.5deg); }
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.8deg); }
 }
 
 @keyframes matureBounce {
   0%, 100% { transform: translateY(0px) scale(1); }
-  50% { transform: translateY(-5px) scale(1.05); }
+  50% { transform: translateY(-3.5px) scale(1.03); }
 }
 
 @keyframes floatUp {
-  0% { opacity: 1; transform: translate(-50%, 0) scale(0.92); }
-  25% { opacity: 1; transform: translate(-50%, -18px) scale(1.08); }
-  100% { opacity: 0; transform: translate(-50%, -56px) scale(0.96); }
-}
-
-@keyframes spinSlow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
+  25% { opacity: 1; transform: translate(-50%, -18px) scale(1.06); }
+  100% { opacity: 0; transform: translate(-50%, -52px) scale(0.96); }
 }
 
 @keyframes dogIdle {
-  0%, 100% { transform: translateY(0px) scale(1); }
-  50% { transform: translateY(-3px) scale(1.02); }
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2px); }
 }
 
 @keyframes bugWiggle {
   0%, 100% { transform: translateX(0px) rotate(0deg); }
-  25% { transform: translateX(2px) rotate(5deg); }
-  75% { transform: translateX(-2px) rotate(-5deg); }
+  25% { transform: translateX(2px) rotate(4deg); }
+  75% { transform: translateX(-2px) rotate(-4deg); }
 }
 
 @keyframes twinkle {
-  0%, 100% { opacity: 0.78; transform: scale(0.95); }
-  50% { opacity: 1; transform: scale(1.08); }
+  0%, 100% { opacity: 0.82; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.06); }
 }
 
-@keyframes smokeRise {
-  0% { opacity: 0.75; transform: translate(0, 0) scale(0.75); }
-  100% { opacity: 0; transform: translate(12px, -34px) scale(1.7); }
+@keyframes rippleWater {
+  0%, 100% { opacity: 0.35; transform: scaleX(0.96); }
+  50% { opacity: 0.72; transform: scaleX(1.04); }
 }
 
 @keyframes petalFall {
   0% { opacity: 0; transform: translate(0, -10px) rotate(0deg); }
-  15% { opacity: 0.9; }
-  85% { opacity: 0.85; }
-  100% { opacity: 0; transform: translate(-55px, 460px) rotate(240deg); }
+  15% { opacity: 0.88; }
+  85% { opacity: 0.82; }
+  100% { opacity: 0; transform: translate(-55px, 480px) rotate(240deg); }
 }
 
 @keyframes flyToBarn {
   0% {
     opacity: 1;
-    transform: translate(0, 0) scale(1.1);
+    transform: translate(0, 0) scale(1.08);
   }
   40% {
     opacity: 1;
-    transform: translate(calc(var(--dx) * 0.45), calc(var(--dy) * 0.45 - 48px)) scale(1.25);
+    transform: translate(calc(var(--dx) * 0.45), calc(var(--dy) * 0.45 - 46px)) scale(1.2);
   }
   100% {
     opacity: 0.2;
@@ -219,39 +231,40 @@ html, body, #root {
 }
 
 .anim-sway {
-  animation: sway 2.8s ease-in-out infinite;
+  animation: sway 3.1s ease-in-out infinite;
   transform-origin: bottom center;
 }
 
 .anim-mature {
-  animation: matureBounce 1.5s ease-in-out infinite;
+  animation: matureBounce 1.6s ease-in-out infinite;
   transform-origin: bottom center;
 }
 
 .anim-dog {
-  animation: dogIdle 1.8s ease-in-out infinite;
+  animation: dogIdle 2.2s ease-in-out infinite;
 }
 
 .anim-bug {
-  animation: bugWiggle 0.8s ease-in-out infinite;
+  animation: bugWiggle 0.85s ease-in-out infinite;
 }
 
 .anim-twinkle {
-  animation: twinkle 1.4s ease-in-out infinite;
+  animation: twinkle 1.5s ease-in-out infinite;
 }
 
 .floating-text {
   position: fixed;
   pointer-events: none;
   z-index: 9999;
-  font-weight: 900;
-  font-size: 16px;
+  font-weight: 800;
+  font-size: 15px;
+  font-family: "Microsoft YaHei", sans-serif;
   text-shadow:
-    -2px -2px 0 #4a260c,
-     2px -2px 0 #4a260c,
-    -2px  2px 0 #4a260c,
-     2px  2px 0 #4a260c,
-     0px  3px 4px rgba(0, 0, 0, 0.35);
+    -1.5px -1.5px 0 rgba(36, 22, 8, 0.85),
+     1.5px -1.5px 0 rgba(36, 22, 8, 0.85),
+    -1.5px  1.5px 0 rgba(36, 22, 8, 0.85),
+     1.5px  1.5px 0 rgba(36, 22, 8, 0.85),
+     0px  2px 4px rgba(0, 0, 0, 0.35);
   animation: floatUp 1.15s ease-out forwards;
   white-space: nowrap;
 }
@@ -266,19 +279,19 @@ html, body, #root {
 /* 响应式主布局 */
 .farm-main-layout {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: flex-start;
 }
 
 .neighbor-sidebar {
-  width: 236px;
+  width: 226px;
   flex-shrink: 0;
 }
 
 .neighbor-list-grid {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 @media (max-width: 1020px) {
@@ -301,23 +314,23 @@ html, body, #root {
   }
 }
 
-/* 圆润田园滚动条 */
+/* 2009 清爽浅蓝滚动条 */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f3e0b8;
+  background: #e3f2fc;
   border-radius: 99px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #b5743c;
-  border: 2px solid #f3e0b8;
+  background: #8ec2e6;
+  border: 2px solid #e3f2fc;
   border-radius: 99px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #8f5526;
+  background: #5aa3d6;
 }

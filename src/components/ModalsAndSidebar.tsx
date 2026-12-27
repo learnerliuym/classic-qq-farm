@@ -51,17 +51,17 @@ export const NeighborSidebar: React.FC<{
       <div
         className="retro-title"
         style={{
-          fontSize: 16,
-          color: '#4a2c16',
-          borderBottom: '3px solid #c9a46c',
+          fontSize: 15,
+          color: '#1e5078',
+          borderBottom: '1.5px solid #b8d8ee',
           paddingBottom: 6,
-          marginBottom: 10,
+          marginBottom: 9,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
         }}
       >
-        <span>👥 邻居串门</span>
+        <span>👥 好友农场</span>
         {activeNeighborId && (
           <button
             className="pixel-btn pixel-btn-green"
@@ -92,13 +92,13 @@ export const NeighborSidebar: React.FC<{
               onClick={() => onSelectNeighbor(nb.id)}
               style={{
                 textAlign: 'left',
-                padding: '8px 9px',
+                padding: '7px 8px',
                 borderRadius: 6,
-                border: isActive ? '3px solid #d94336' : '3px solid #7a4b26',
+                border: isActive ? '1.5px solid #3698e8' : '1px solid #b5d6ec',
                 background: isActive
-                  ? 'linear-gradient(180deg, #fff3c4 0%, #ffe082 100%)'
-                  : 'linear-gradient(180deg, #fffaf0 0%, #f1dec0 100%)',
-                boxShadow: '0 3px 0 rgba(58, 32, 14, 0.3)',
+                  ? 'linear-gradient(180deg, #e8f6ff 0%, #cce9fc 100%)'
+                  : 'linear-gradient(180deg, #ffffff 0%, #f1f8fe 100%)',
+                boxShadow: isActive ? '0 2px 6px rgba(34, 122, 194, 0.2)' : '0 1px 3px rgba(34, 88, 130, 0.08)',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -109,9 +109,10 @@ export const NeighborSidebar: React.FC<{
                 style={{
                   width: 34,
                   height: 34,
-                  borderRadius: 5,
+                  borderRadius: 4,
                   background: nb.avatarColor,
-                  border: '2px solid #3a200e',
+                  border: '1.5px solid #ffffff',
+                  boxShadow: '0 1px 3px rgba(24,62,95,0.28)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -119,7 +120,7 @@ export const NeighborSidebar: React.FC<{
                   fontWeight: 900,
                   fontSize: 15,
                   flexShrink: 0,
-                  textShadow: '1px 1px 0 #000',
+                  textShadow: '0 1px 2px rgba(0,0,0,0.45)',
                 }}
               >
                 {nb.name[0]}
@@ -127,10 +128,10 @@ export const NeighborSidebar: React.FC<{
 
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ fontWeight: 800, fontSize: 13, color: '#3a200e' }}>
+                  <span style={{ fontWeight: 800, fontSize: 13, color: '#1f4463' }}>
                     {nb.name}
                   </span>
-                  <span style={{ fontSize: 10, color: '#8d5524' }}>{nb.title}</span>
+                  <span style={{ fontSize: 10, color: '#5882a3' }}>{nb.title}</span>
                 </div>
                 <div style={{ display: 'flex', gap: 5, marginTop: 4, flexWrap: 'wrap' }}>
                   {stealable > 0 ? (

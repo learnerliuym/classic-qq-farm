@@ -29,6 +29,33 @@ export type ManorFacilityId =
 export type WeatherTheme = 'auto' | 'day' | 'sunset' | 'night';
 export type HouseStyle = 'classic' | 'windmill' | 'pumpkin';
 export type DogBreed = 'yellow' | 'corgi' | 'husky';
+export type FarmerAvatarStyle = 'classic' | 'summer' | 'hidden';
+export type PastureAnimalType = 'rabbit' | 'sheep' | 'chicken' | 'cow';
+export type PastureHabitat = 'nest' | 'shed';
+
+export interface PastureAnimal {
+  id: string;
+  type: PastureAnimalType;
+  boughtAt: number;
+  lastProducedAt: number;
+  readyProducts: number;
+  totalProduced: number;
+  x: number; // 24..76 (% inside golden straw clearing)
+  y: number; // 42..80 (% inside golden straw clearing)
+  facingLeft: boolean;
+}
+
+export interface PastureState {
+  level: number;
+  exp: number;
+  shedLevel: number; // 盖棚等级 1..5
+  nestLevel: number; // 盖窝等级 1..5
+  feedStock: number; // 0..100 牧草储备
+  animals: PastureAnimal[];
+  products: Record<PastureAnimalType, number>;
+  totalCollected: number;
+  lastSimulatedAt: number;
+}
 
 export interface CropConfig {
   id: string;
@@ -128,6 +155,7 @@ export interface DecorationState {
   unlockedHouses: HouseStyle[];
   unlockedDogs: DogBreed[];
   weatherTheme: WeatherTheme;
+  farmerAvatar?: FarmerAvatarStyle;
 }
 
 export interface PlayerStats {
@@ -142,6 +170,7 @@ export interface PlayerStats {
 export interface GameState {
   version: number;
   farmName: string;
+  signText?: string;
   level: number;
   exp: number;
   coins: number;
@@ -149,6 +178,7 @@ export interface GameState {
   zones: Record<FarmZoneId, FarmZoneState>;
   plots: PlotState[]; // 始终指向当前主农场 sunny 的 plots，保持兼容
   manor: ManorState;
+  pasture?: PastureState;
   inventory: InventoryState;
   dog: DogState;
   decorations: DecorationState;
