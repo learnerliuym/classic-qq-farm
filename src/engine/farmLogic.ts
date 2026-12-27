@@ -490,8 +490,9 @@ export function createInitialGameState(): GameState {
     pasture: createInitialPastureState(now),
     inventory: {
       seeds: {
-        scallion: 3,
+        pasture_grass: 4,
         white_radish: 3,
+        cabbage: 2,
       },
       fruits: {},
       lockedFruits: {},
@@ -697,10 +698,10 @@ export function tickFarmSimulation(state: GameState, now: number = Date.now()): 
     changed = true;
 
     const cropPools: Record<string, string[]> = {
-      uncle_wang: ['white_radish', 'carrot', 'corn', 'potato'],
-      xiaomei: ['tomato', 'strawberry', 'rose', 'carrot'],
-      aqiang: ['scallion', 'white_radish', 'corn', 'eggplant'],
-      grandma_chen: ['pumpkin', 'rose', 'strawberry', 'eggplant'],
+      uncle_wang: ['white_radish', 'carrot', 'cabbage', 'wheat', 'corn', 'potato'],
+      xiaomei: ['tomato', 'strawberry', 'rose', 'pea', 'apple'],
+      aqiang: ['pasture_grass', 'rice', 'chili', 'corn', 'eggplant'],
+      grandma_chen: ['pumpkin', 'apple', 'jujube', 'rose', 'strawberry'],
     };
     const pool = cropPools[nb.id] || ['white_radish', 'carrot'];
 

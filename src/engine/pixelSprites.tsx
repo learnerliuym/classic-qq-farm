@@ -35,15 +35,36 @@ function ArtImg({
 }
 
 // ==========================================
-// 1. 2009 经典 QQ 农场作物精灵（细嫩幼苗 + 复古写实颗粒成熟原画）
+// 1. 2009 原版 Flash QQ 农场全 5~6 阶段独立作物植株精灵（1:1 扎根泥土复刻！）
 // ==========================================
+
+const CROP_MAX_STAGE: Record<string, number> = {
+  pasture_grass: 4,
+  scallion: 3,
+  white_radish: 4,
+  carrot: 4,
+  cabbage: 5,
+  wheat: 5,
+  rice: 5,
+  corn: 5,
+  potato: 5,
+  pea: 5,
+  tomato: 5,
+  chili: 5,
+  eggplant: 5,
+  jujube: 5,
+  strawberry: 5,
+  pumpkin: 5,
+  apple: 5,
+  rose: 5,
+};
 
 export function CropSprite({
   cropId,
   stageIndex,
   totalStages,
   withered,
-  size = 58,
+  size = 76,
   className = '',
 }: {
   cropId: string;
@@ -58,104 +79,66 @@ export function CropSprite({
       <ArtImg
         src="/assets/qq09_crop_withered.png"
         alt="枯萎"
-        size={Math.round(size * 0.88)}
+        size={Math.round(size * 0.72)}
         className={className}
         style={{ filter: 'drop-shadow(0 2px 2px rgba(40,20,6,0.35))' }}
       />
     );
   }
 
-  // 成熟期：2009 柔和写实颗粒成熟作物
-  if (stageIndex >= totalStages - 1) {
-    return (
-      <ArtImg
-        src={`/assets/qq09_crop_${cropId}.png`}
-        alt={cropId}
-        size={size}
-        className={className}
-        style={{ filter: 'drop-shadow(0 3px 2px rgba(36,16,6,0.38))' }}
-      />
-    );
-  }
+  const maxS = CROP_MAX_STAGE[cropId] ?? Math.max(0, totalStages - 1);
+  const clampedStage = Math.max(0, Math.min(maxS, stageIndex));
+  const ratio = maxS > 0 ? clampedStage / maxS : 1;
 
-  // 阶段 0：小种子土窝
-  if (stageIndex === 0) {
-    return (
-      <svg
-        width={Math.round(size * 0.56)}
-        height={Math.round(size * 0.36)}
-        viewBox="0 0 44 28"
-        className={className}
-        style={{ display: 'block' }}
-      >
-        <ellipse cx="22" cy="19" rx="14" ry="6" fill="rgba(48, 22, 8, 0.55)" />
-        <ellipse cx="17" cy="17" rx="3.2" ry="2.2" fill="#e8d094" />
-        <ellipse cx="25" cy="15.5" rx="3.2" ry="2.2" fill="#dfc27a" />
-        <ellipse cx="22" cy="20" rx="2.8" ry="2" fill="#d4b36a" />
-      </svg>
-    );
+  // 按 2009 原版真实比例控制不同生长阶段在田块上的体积（种子小巧 → 幼苗纤嫩 → 开花结果饱满）
+  let stageWidth = size;
+  if (clampedStage === 0) {
+    stageWidth = Math.round(size * 0.42);
+  } else if (cropId === 'rice' && clampedStage >= 1 && clampedStage <= 3) {
+    // 水稻自带水田埂阶段贴合 2.5D 泥土块宽度
+    stageWidth = Math.round(size * 1.18);
+  } else if (clampedStage === 1) {
+    stageWidth = Math.round(size * 0.56);
+  } else if (clampedStage === 2) {
+    stageWidth = Math.round(size * 0.72);
+  } else {
+    stageWidth = Math.round(size * (0.80 + ratio * 0.22));
   }
-
-  // 阶段 1 & 2：经典 2009 细嫩三叶绿芽（1:1 复刻原版截图里的初生小苗！）
-  if (stageIndex === 1 || (totalStages >= 5 && stageIndex === 2)) {
-    const sproutSize = stageIndex === 1 ? Math.round(size * 0.54) : Math.round(size * 0.68);
-    return (
-      <ArtImg
-        src="/assets/qq09_crop_sprout.png"
-        alt="发芽幼苗"
-        size={sproutSize}
-        className={className}
-        style={{ filter: 'drop-shadow(0 2px 2px rgba(36,16,6,0.32))' }}
-      />
-    );
-  }
-
-  // 中后期成长期：茂盛枝叶 + 淡淡花蕾
-  const ratio = stageIndex / Math.max(1, totalStages - 2);
-  const scaleSize = Math.round(size * (0.64 + ratio * 0.24));
-  const isFlowering = totalStages >= 6 && stageIndex === totalStages - 2;
 
   return (
-    <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-      <ArtImg
-        src="/assets/qq09_crop_growing.png"
-        alt="生长期"
-        size={scaleSize}
-        className={className}
-        style={{ filter: 'drop-shadow(0 3px 2px rgba(36,16,6,0.34))' }}
-      />
-      {isFlowering && (
-        <span
-          style={{
-            position: 'absolute',
-            top: 0,
-            right: 4,
-            width: 9,
-            height: 9,
-            borderRadius: '50%',
-            background:
-              cropId === 'rose' || cropId === 'strawberry'
-                ? 'radial-gradient(circle, #fff0f6 20%, #f783ac 100%)'
-                : 'radial-gradient(circle, #fffbe6 20%, #fadb14 100%)',
-            boxShadow: '8px 5px 0 -1px rgba(255,250,210,0.9), 0 1px 2px rgba(40,20,6,0.4)',
-          }}
-        />
-      )}
-    </div>
+    <img
+      src={`/assets/qq09_c_${cropId}_s${clampedStage}.png`}
+      alt={`${cropId}-s${clampedStage}`}
+      draggable={false}
+      className={className}
+      style={{
+        width: stageWidth,
+        maxHeight: Math.round(size * 1.08),
+        height: 'auto',
+        objectFit: 'contain',
+        display: 'block',
+        pointerEvents: 'none',
+        filter: 'drop-shadow(0 2px 2px rgba(32,14,4,0.28))',
+      }}
+    />
   );
 }
 
-/** 商店、仓库、图鉴与飞入动画果实图标 */
+/** 商店、仓库、图鉴与飞入动画果实图标（展示 2009 原版成熟植株） */
 export function CropIcon({ cropId, size = 38 }: { cropId: string; size?: number }) {
+  const matureStage = CROP_MAX_STAGE[cropId] ?? 4;
   return (
-    <ArtImg
-      src={`/assets/qq09_crop_${cropId}.png`}
+    <img
+      src={`/assets/qq09_c_${cropId}_s${matureStage}.png`}
       alt={cropId}
-      size={size}
+      draggable={false}
       style={{
+        width: size,
         height: size,
         objectFit: 'contain',
-        filter: 'drop-shadow(0 2px 2px rgba(45,24,10,0.24))',
+        display: 'block',
+        pointerEvents: 'none',
+        filter: 'drop-shadow(0 2px 2px rgba(45,24,10,0.22))',
       }}
     />
   );

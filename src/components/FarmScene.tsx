@@ -1342,7 +1342,7 @@ export const FarmScene: React.FC<FarmSceneProps> = ({
                       style={{
                         position: 'absolute',
                         left: '50%',
-                        bottom: 30,
+                        bottom: 24,
                         transform: 'translateX(-50%)',
                         pointerEvents: 'none',
                         zIndex: 2,
@@ -1354,7 +1354,7 @@ export const FarmScene: React.FC<FarmSceneProps> = ({
                           stageIndex={info ? info.stageIndex : 0}
                           totalStages={crop.stages}
                           withered={plot.withered}
-                          size={58}
+                          size={78}
                         />
                       </div>
                     </div>

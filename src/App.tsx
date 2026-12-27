@@ -960,28 +960,37 @@ export default function App() {
 
   const handleAddPastureFeed = useCallback(
     (cx: number, cy: number) => {
-      let ok = false;
-      let reason = '';
+      const result: { mode: 'grass' | 'coin' | 'none'; reason: string } = { mode: 'none', reason: '' };
       mutateState((d) => {
         if (!d.pasture) d.pasture = createInitialPastureState(Date.now());
         if (d.pasture.feedStock >= 100) {
-          reason = '牧草槽已经满满当当啦！';
+          result.reason = '牧草槽已经满满当当啦！';
+          return;
+        }
+        const ownedGrass = d.inventory.fruits.pasture_grass || 0;
+        if (ownedGrass >= 5) {
+          d.inventory.fruits.pasture_grass = ownedGrass - 5;
+          d.pasture.feedStock = 100;
+          result.mode = 'grass';
           return;
         }
         if (d.coins < 25) {
-          reason = '金币不足（需要 25 金币）';
+          result.reason = '自种牧草不足5捆且金币不足25G';
           return;
         }
         d.coins -= 25;
         d.pasture.feedStock = 100;
-        ok = true;
+        result.mode = 'coin';
       });
-      if (ok) {
+      if (result.mode === 'grass') {
+        sound.playHarvest();
+        spawnFloat(cx, cy, '🌿 使用 5 捆自种牧草免费添满！产速 +35%', '#b9f6ca');
+      } else if (result.mode === 'coin') {
         sound.playCoin();
-        spawnFloat(cx, cy, '🌾 磨坊添满鲜牧草！产速 +35%', '#b9f6ca');
+        spawnFloat(cx, cy, '🌾 磨坊添满鲜牧草 (-25G)！产速 +35%', '#b9f6ca');
       } else {
         sound.playClick();
-        spawnFloat(cx, cy, reason, '#ffe082');
+        spawnFloat(cx, cy, result.reason, '#ffe082');
       }
     },
     [mutateState, spawnFloat]
